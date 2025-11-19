@@ -14,49 +14,27 @@ export default function Cart({ cart, setCart }) {
   const lineSum = (item) =>
     item.price * item.quantity - (item.discount || 0);
 
+  const total = cart.reduce((acc, item) => acc + lineSum(item), 0);
+
   return (
-    <div style={{ marginBottom: 20 }}>
-      <h2>5. Корзина</h2>
+    <div style={sectionStyle}>
+      <h2 style={titleStyle}>Корзина</h2>
 
       {cart.length === 0 && (
-        <p style={{ opacity: 0.6 }}>Товары не добавлены</p>
+        <p style={hintStyle}>Товары ещё не добавлены.</p>
       )}
 
       {cart.map((item) => (
-        <div
-          key={item.id}
-          style={{
-            background: "#f3f4f6",
-            padding: 12,
-            borderRadius: 8,
-            marginBottom: 10,
-            color: "#000"
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              marginBottom: 6,
-            }}
-          >
+        <div key={item.id} style={cardStyle}>
+          <div style={cardHeader}>
             <div style={{ fontWeight: 600 }}>{item.name}</div>
-            <button
-              onClick={() => removeItem(item.id)}
-              style={{
-                border: "none",
-                background: "transparent",
-                fontSize: 18,
-                cursor: "pointer",
-              }}
-            >
-              ✕
+            <button onClick={() => removeItem(item.id)} style={removeBtn}>
+              ×
             </button>
           </div>
 
-          {/* PRICE */}
-          <label style={rowStyle}>
-            <span>Цена:</span>
+          <div style={rowStyle}>
+            <span>Цена</span>
             <input
               type="number"
               value={item.price}
@@ -65,11 +43,10 @@ export default function Cart({ cart, setCart }) {
               }
               style={inputStyle}
             />
-          </label>
+          </div>
 
-          {/* QTY */}
-          <label style={rowStyle}>
-            <span>Количество:</span>
+          <div style={rowStyle}>
+            <span>Количество</span>
             <input
               type="number"
               value={item.quantity}
@@ -79,11 +56,10 @@ export default function Cart({ cart, setCart }) {
               }
               style={inputStyle}
             />
-          </label>
+          </div>
 
-          {/* DISCOUNT */}
-          <label style={rowStyle}>
-            <span>Скидка:</span>
+          <div style={rowStyle}>
+            <span>Скидка</span>
             <input
               type="number"
               value={item.discount}
@@ -93,34 +69,94 @@ export default function Cart({ cart, setCart }) {
               }
               style={inputStyle}
             />
-          </label>
+          </div>
 
-          <div
-            style={{
-              marginTop: 6,
-              fontWeight: 600,
-              textAlign: "right",
-            }}
-          >
-            Сумма: {lineSum(item)} ₽
+          <div style={sumRow}>
+            <span>Сумма</span>
+            <strong>{lineSum(item)} ₽</strong>
           </div>
         </div>
       ))}
+
+      {cart.length > 0 && (
+        <div style={totalBox}>
+          <span>Итого по корзине</span>
+          <strong>{total} ₽</strong>
+        </div>
+      )}
     </div>
   );
 }
 
+const sectionStyle = {
+  background: "#ffffff",
+  padding: 16,
+  borderRadius: 16,
+  boxShadow: "0 4px 12px rgba(15,23,42,0.08)",
+  marginBottom: 16,
+};
+
+const titleStyle = {
+  fontSize: 20,
+  fontWeight: 600,
+  marginBottom: 8,
+};
+
+const hintStyle = {
+  fontSize: 14,
+  opacity: 0.7,
+};
+
+const cardStyle = {
+  background: "#f9fafb",
+  padding: 12,
+  borderRadius: 14,
+  marginBottom: 10,
+  color: "#000",
+};
+
+const cardHeader = {
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  marginBottom: 8,
+};
+
+const removeBtn = {
+  background: "transparent",
+  border: "none",
+  fontSize: 20,
+  cursor: "pointer",
+};
+
 const rowStyle = {
   display: "flex",
   justifyContent: "space-between",
-  marginBottom: 8,
   alignItems: "center",
+  marginBottom: 8,
+  fontSize: 14,
 };
 
 const inputStyle = {
-  width: 120,
+  width: 110,
   padding: 6,
+  borderRadius: 8,
+  border: "1px solid #e5e7eb",
+  fontSize: 14,
+};
+
+const sumRow = {
+  display: "flex",
+  justifyContent: "space-between",
+  marginTop: 6,
   fontSize: 15,
-  borderRadius: 6,
-  border: "1px solid #ccc",
+};
+
+const totalBox = {
+  marginTop: 12,
+  paddingTop: 8,
+  borderTop: "1px solid #e5e7eb",
+  display: "flex",
+  justifyContent: "space-between",
+  fontSize: 16,
 };

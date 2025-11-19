@@ -6,7 +6,8 @@ export default function SubmitButtons({ token, client, selected, cart }) {
 
   const totalSum = useMemo(() => {
     return cart.reduce(
-      (sum, item) => sum + (item.price * item.quantity - (item.discount || 0)),
+      (sum, item) =>
+        sum + (item.price * item.quantity - (item.discount || 0)),
       0
     );
   }, [cart]);
@@ -41,7 +42,10 @@ export default function SubmitButtons({ token, client, selected, cart }) {
       quantity: item.quantity,
       unit: item.unit,
       discount: item.discount,
-      sum_discounted: Math.max(item.price * item.quantity - (item.discount || 0), 0),
+      sum_discounted: Math.max(
+        item.price * item.quantity - (item.discount || 0),
+        0
+      ),
       nomenclature: item.id,
     }));
 
@@ -55,15 +59,17 @@ export default function SubmitButtons({ token, client, selected, cart }) {
         settings: {
           date_next_created: null,
         },
-        loyality_card_id: client.id,     
+        loyality_card_id: client.id,
         warehouse: Number(selected.warehouse),
         contragent: null,
         paybox: Number(selected.paybox),
         organization: Number(selected.organization),
-        status, // ВАЖНО: false или true
+        status,
         paid_rubles: totalSum,
         paid_lt: 0,
-        price_type: selected.price_type ? Number(selected.price_type) : undefined
+        price_type: selected.price_type
+          ? Number(selected.price_type)
+          : undefined,
       },
     ];
   };
@@ -79,6 +85,7 @@ export default function SubmitButtons({ token, client, selected, cart }) {
       await apiPost("/docs_sales/", token, payload);
 
       alert(status ? "Продажа создана и проведена" : "Продажа создана (черновик)");
+      // Тут можно добавить очистку, если добавишь setCart/setClient/setSelected в пропсы
     } catch (err) {
       console.error(err);
       alert("Ошибка при создании продажи");
@@ -88,23 +95,21 @@ export default function SubmitButtons({ token, client, selected, cart }) {
   };
 
   return (
-    <div style={{ marginBottom: 40 }}>
-      <h2>6. Создание продажи</h2>
+    <div style={sectionStyle}>
+      <h2 style={titleStyle}>Создание продажи</h2>
 
-      <div
-        style={{
-          fontSize: 18,
-          fontWeight: 600,
-          marginBottom: 12,
-        }}
-      >
-        Итого: {totalSum} ₽
+      <div style={totalPill}>
+        <span style={{ opacity: 0.7, fontSize: 14 }}>Итого к оплате</span>
+        <div style={{ fontSize: 20, fontWeight: 700 }}>{totalSum} ₽</div>
       </div>
 
       <button
         onClick={() => send(false)}
         disabled={loading}
-        style={btn(false)}
+        style={{
+          ...btnBase,
+          ...(loading ? btnDisabled : btnOutline),
+        }}
       >
         {loading ? "Отправка..." : "Создать (черновик)"}
       </button>
@@ -112,7 +117,10 @@ export default function SubmitButtons({ token, client, selected, cart }) {
       <button
         onClick={() => send(true)}
         disabled={loading}
-        style={btn(true)}
+        style={{
+          ...btnBase,
+          ...(loading ? btnDisabled : btnGreen),
+        }}
       >
         {loading ? "Отправка..." : "Создать и провести"}
       </button>
@@ -120,14 +128,53 @@ export default function SubmitButtons({ token, client, selected, cart }) {
   );
 }
 
-const btn = (primary) => ({
+const sectionStyle = {
+  background: "#ffffff",
+  padding: 16,
+  borderRadius: 16,
+  boxShadow: "0 4px 12px rgba(15,23,42,0.08)",
+  marginBottom: 16,
+};
+
+const titleStyle = {
+  fontSize: 20,
+  fontWeight: 600,
+  marginBottom: 10,
+};
+
+const totalPill = {
+  background: "#f3f4ff",
+  borderRadius: 999,
+  padding: "10px 14px",
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  marginBottom: 14,
+};
+
+const btnBase = {
   width: "100%",
   padding: 14,
-  borderRadius: 10,
-  marginBottom: 10,
-  fontSize: 16,
+  borderRadius: 14,
   border: "none",
-  background: primary ? "#10b981" : "#2563eb",
-  color: "white",
+  fontSize: 16,
+  fontWeight: 500,
+  marginBottom: 10,
   cursor: "pointer",
-});
+};
+
+const btnOutline = {
+  background: "#EEF2FF",
+  color: "#4F46E5",
+};
+
+const btnGreen = {
+  background: "#22C55E",
+  color: "#ffffff",
+};
+
+const btnDisabled = {
+  background: "#9ca3af",
+  color: "#f9fafb",
+  cursor: "default",
+};
